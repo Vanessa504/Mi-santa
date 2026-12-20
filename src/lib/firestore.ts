@@ -14,6 +14,7 @@ export interface CartaPublica {
   id: string;
   nombre: string;
   ciudad: string;
+  carta: string;
   respuesta: string;
   createdAt: string;
 }
@@ -83,7 +84,7 @@ export async function guardarCartaEnFirestore({
 
 /**
  * Obtiene las cartas más recientes ordenadas por `createdAt` descendente,
- * proyectando únicamente id, nombre, ciudad, respuesta y createdAt.
+ * proyectando id, nombre, ciudad, carta, respuesta y createdAt.
  */
 export async function obtenerCartasFirestore(
   limite = 20
@@ -94,7 +95,7 @@ export async function obtenerCartasFirestore(
       .collection(COLECCION_CARTAS)
       .orderBy("createdAt", "desc")
       .limit(limite)
-      .select("nombre", "ciudad", "respuesta", "createdAt")
+      .select("nombre", "ciudad", "carta", "respuesta", "createdAt")
       .get();
 
     return snapshot.docs.map((doc) => {
@@ -103,6 +104,7 @@ export async function obtenerCartasFirestore(
         id: doc.id,
         nombre: typeof data.nombre === "string" ? data.nombre : "",
         ciudad: typeof data.ciudad === "string" ? data.ciudad : "",
+        carta: typeof data.carta === "string" ? data.carta : "",
         respuesta: typeof data.respuesta === "string" ? data.respuesta : "",
         createdAt: normalizarCreatedAt(data.createdAt),
       };

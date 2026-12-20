@@ -585,7 +585,7 @@ export default function Home() {
                           </button>
                         </div>
                         <p className="mt-2 line-clamp-2 text-sm text-[#3d2c23]">
-                          {item.respuesta}
+                          {item.carta ? `“${item.carta}”` : item.respuesta}
                         </p>
                       </li>
                     ))}

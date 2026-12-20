@@ -85,11 +85,11 @@ export function PostalSanta({ postal, fechaFormateada }: PostalSantaProps) {
           </div>
         </div>
 
-        {/* Referencia a la carta original (si está disponible) */}
+        {/* Referencia a la carta original enviada */}
         {postal.carta && (
           <div className="mt-4 rounded-xl border border-[#166534]/20 bg-[#f0fdf4] p-3.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
-              Tu carta enviada ({fechaFormateada})
+              Carta enviada por {postal.nombre} ({fechaFormateada})
             </p>
             <p className="mt-1 text-sm italic leading-relaxed text-[#374151]">
               &ldquo;{postal.carta}&rdquo;
