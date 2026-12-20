@@ -1,17 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  guardarCarta,
-  MAX_CARTA_LENGTH,
-  obtenerCartasRecientes,
-} from "@/lib/santa";
-
-export async function GET() {
-  const cartas = obtenerCartasRecientes();
-  return NextResponse.json(
-    { cartas },
-    { status: 200, headers: { "Cache-Control": "no-store" } }
-  );
-}
+import { guardarCartaEnFirestore } from "@/lib/firestore";
+import { generarRespuesta, MAX_CARTA_LENGTH } from "@/lib/santa";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -35,12 +24,25 @@ export async function POST(request: Request) {
   const nombre = typeof raw.nombre === "string" ? raw.nombre.trim() : "";
   const ciudad = typeof raw.ciudad === "string" ? raw.ciudad.trim() : "";
   const carta = typeof raw.carta === "string" ? raw.carta.trim() : "";
+  const sePortoBien =
+    raw.sePortoBien === "si" || raw.sePortoBien === "no"
+      ? raw.sePortoBien
+      : null;
 
   if (!nombre || !ciudad || !carta) {
     return NextResponse.json(
       {
         error:
           "Por favor completa tu nombre, tu ciudad y tu carta para Santa antes de enviarla.",
+      },
+      { status: 400 }
+    );
+  }
+
+  if (!sePortoBien) {
+    return NextResponse.json(
+      {
+        error: "Por favor indica si te portaste bien este año (Sí o No).",
       },
       { status: 400 }
     );
@@ -55,6 +57,31 @@ export async function POST(request: Request) {
     );
   }
 
-  const registro = await guardarCarta({ nombre, ciudad, carta });
+  const respuesta = await generarRespuesta({
+    nombre,
+    ciudad,
+    carta,
+    sePortoBien,
+  });
+
+  // Si Firestore falla, guardarCartaEnFirestore registra el error y devuelve null;
+  // aun así devolvemos la respuesta de Santa al usuario.
+  const guardado = await guardarCartaEnFirestore({
+    nombre,
+    ciudad,
+    carta,
+    respuesta,
+    sePortoBien,
+  });
+
+  const registro = {
+    id: guardado?.id ?? crypto.randomUUID(),
+    nombre,
+    ciudad,
+    carta,
+    respuesta,
+    createdAt: guardado?.createdAt ?? new Date().toISOString(),
+  };
+
   return NextResponse.json({ carta: registro }, { status: 201 });
 }

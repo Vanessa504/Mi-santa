@@ -2,8 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { NavidadDecoracion } from "@/components/NavidadDecoracion";
-import { PostalSanta } from "@/components/PostalSanta";
-import type { CartaRecord } from "@/lib/santa";
+import { PostalSanta, type PostalData } from "@/components/PostalSanta";
 
 const MAX_CARTA = 500;
 
@@ -48,6 +47,7 @@ function formatearFecha(iso: string): string {
 export default function Home() {
   const [nombre, setNombre] = useState("");
   const [ciudad, setCiudad] = useState("");
+  const [sePortoBien, setSePortoBien] = useState<"si" | "no" | "">("");
   const [carta, setCarta] = useState("");
 
   const [tabActiva, setTabActiva] = useState<TabActiva>("postal");
@@ -55,14 +55,14 @@ export default function Home() {
   const [cargandoRecientes, setCargandoRecientes] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [postalActual, setPostalActual] = useState<CartaRecord | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRecord[]>([]);
+  const [postalActual, setPostalActual] = useState<PostalData | null>(null);
+  const [cartasRecientes, setCartasRecientes] = useState<PostalData[]>([]);
 
   async function cargarCartasRecientes() {
     try {
-      const res = await fetch("/api/carta", { cache: "no-store" });
+      const res = await fetch("/api/cartas", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { cartas?: CartaRecord[] };
+      const data = (await res.json()) as { cartas?: PostalData[] };
       if (Array.isArray(data.cartas)) {
         setCartasRecientes(data.cartas);
       }
@@ -75,9 +75,9 @@ export default function Home() {
 
   useEffect(() => {
     let activo = true;
-    fetch("/api/carta", { cache: "no-store" })
+    fetch("/api/cartas", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { cartas?: CartaRecord[] } | null) => {
+      .then((data: { cartas?: PostalData[] } | null) => {
         if (activo && data && Array.isArray(data.cartas)) {
           setCartasRecientes(data.cartas);
         }
@@ -123,6 +123,11 @@ export default function Home() {
       return;
     }
 
+    if (sePortoBien !== "si" && sePortoBien !== "no") {
+      setError("Por favor indica si te portaste bien este año (Sí o No).");
+      return;
+    }
+
     if (cartaLimpia.length > MAX_CARTA) {
       setError(`Tu carta no puede exceder los ${MAX_CARTA} caracteres.`);
       return;
@@ -138,12 +143,13 @@ export default function Home() {
         body: JSON.stringify({
           nombre: nombreLimpio,
           ciudad: ciudadLimpia,
+          sePortoBien,
           carta: cartaLimpia,
         }),
       });
 
       const data = (await res.json()) as {
-        carta?: CartaRecord;
+        carta?: PostalData;
         error?: string;
       };
 
@@ -156,6 +162,7 @@ export default function Home() {
 
       setPostalActual(data.carta);
       setCarta("");
+      setSePortoBien("");
       await cargarCartasRecientes();
     } catch {
       setError(
@@ -280,6 +287,49 @@ export default function Home() {
                       className="w-full border-b-2 border-[#3f6a3c]/50 bg-[#fffdf9] px-2 py-2 text-base text-[#231712] placeholder:text-[#8d796c] focus:border-[#991b1b] focus:outline-none disabled:opacity-60"
                     />
                   </div>
+
+                  <fieldset disabled={enviando}>
+                    <legend className="mb-2 block font-script text-xl font-bold text-[#2b1d16]">
+                      ¿Te portaste bien este año?
+                    </legend>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label
+                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-semibold transition ${
+                          sePortoBien === "si"
+                            ? "border-[#166534] bg-[#f0fdf4] text-[#14532d] shadow-xs"
+                            : "border-[#d6c2a5] bg-[#fffdf9] text-[#4a372d] hover:border-[#3f6a3c]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="sePortoBien"
+                          value="si"
+                          checked={sePortoBien === "si"}
+                          onChange={() => setSePortoBien("si")}
+                          className="h-4 w-4 accent-[#166534]"
+                        />
+                        <span>😇 Sí</span>
+                      </label>
+
+                      <label
+                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-semibold transition ${
+                          sePortoBien === "no"
+                            ? "border-[#991b1b] bg-[#fef2f2] text-[#991b1b] shadow-xs"
+                            : "border-[#d6c2a5] bg-[#fffdf9] text-[#4a372d] hover:border-[#991b1b]/60"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="sePortoBien"
+                          value="no"
+                          checked={sePortoBien === "no"}
+                          onChange={() => setSePortoBien("no")}
+                          className="h-4 w-4 accent-[#991b1b]"
+                        />
+                        <span>😜 No</span>
+                      </label>
+                    </div>
+                  </fieldset>
 
                   <div>
                     <div className="mb-1 flex items-center justify-between">
@@ -423,7 +473,10 @@ export default function Home() {
                     type="button"
                     role="tab"
                     aria-selected={tabActiva === "recientes"}
-                    onClick={() => setTabActiva("recientes")}
+                    onClick={() => {
+                      setTabActiva("recientes");
+                      void cargarCartasRecientes();
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                       tabActiva === "recientes"
                         ? "bg-[#991b1b] text-white shadow-sm"
@@ -467,7 +520,7 @@ export default function Home() {
                   postalActual ? (
                     <PostalSanta
                       postal={postalActual}
-                      fechaFormateada={formatearFecha(postalActual.fecha)}
+                      fechaFormateada={formatearFecha(postalActual.createdAt)}
                     />
                   ) : (
                     <div className="flex min-h-[340px] flex-col items-center justify-center rounded-2xl border-8 border-[#166534] bg-white p-8 text-center shadow-inner">
@@ -517,7 +570,7 @@ export default function Home() {
                               </span>
                             </p>
                             <p className="text-xs text-[#7a6355]">
-                              {formatearFecha(item.fecha)}
+                              {formatearFecha(item.createdAt)}
                             </p>
                           </div>
                           <button
@@ -532,7 +585,7 @@ export default function Home() {
                           </button>
                         </div>
                         <p className="mt-2 line-clamp-2 text-sm text-[#3d2c23]">
-                          &ldquo;{item.carta}&rdquo;
+                          {item.respuesta}
                         </p>
                       </li>
                     ))}

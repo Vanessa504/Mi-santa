@@ -1,7 +1,14 @@
-import type { CartaRecord } from "@/lib/santa";
+export interface PostalData {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: string;
+  createdAt: string;
+  carta?: string;
+}
 
 interface PostalSantaProps {
-  postal: CartaRecord;
+  postal: PostalData;
   fechaFormateada: string;
 }
 
@@ -78,15 +85,17 @@ export function PostalSanta({ postal, fechaFormateada }: PostalSantaProps) {
           </div>
         </div>
 
-        {/* Referencia a la carta original */}
-        <div className="mt-4 rounded-xl border border-[#166534]/20 bg-[#f0fdf4] p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
-            Tu carta enviada ({fechaFormateada})
-          </p>
-          <p className="mt-1 text-sm italic leading-relaxed text-[#374151]">
-            &ldquo;{postal.carta}&rdquo;
-          </p>
-        </div>
+        {/* Referencia a la carta original (si está disponible) */}
+        {postal.carta && (
+          <div className="mt-4 rounded-xl border border-[#166534]/20 bg-[#f0fdf4] p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+              Tu carta enviada ({fechaFormateada})
+            </p>
+            <p className="mt-1 text-sm italic leading-relaxed text-[#374151]">
+              &ldquo;{postal.carta}&rdquo;
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Borde inferior ilustrado */}

@@ -9,6 +9,7 @@ export interface CartaInput {
   nombre: string;
   ciudad: string;
   carta: string;
+  sePortoBien?: "si" | "no";
 }
 
 export interface CartaRecord extends CartaInput {
@@ -59,15 +60,24 @@ Reglas:
 - Llama al remitente por su nombre.
 - Sé breve (máximo 2 párrafos) y menciona algún detalle específico de lo que pidió o contó en su carta.
 - Da respuestas animadas y originales (variando según la escena del Polo Norte indicada) haciendo un comentario cálido o curioso de la ciudad desde donde envían la carta, e integrando algún detalle del Polo Norte (los elfos, Rodolfo o el trineo).
-- En la despedida (al final del segundo párrafo), desea mucho éxito para el 2027 asegurando que todo irá bien, animando y recordando que deben aprender de tecnología, cuidar el medio ambiente y ser mejores personas cada día.`;
+- En la despedida (al final del segundo párrafo), desea mucho éxito para el 2027 asegurando que todo irá bien, animando y recordando que deben aprender de tecnología, cuidar el medio ambiente y ser mejores personas cada día.
+- Si el remitente indicó que NO se portó bien este año, dile con tono amigable y navideño que por portarte mal recibirás un saco de carbón para que recuerdes que siempre debes hacer las cosas bien.`;
 
 function elegirAleatorio<T>(lista: T[]): T {
   return lista[Math.floor(Math.random() * lista.length)];
 }
 
-function generarRespuestaPlantilla({ nombre, ciudad }: CartaInput): string {
+function generarRespuestaPlantilla({
+  nombre,
+  ciudad,
+  sePortoBien,
+}: CartaInput): string {
   const saludo = elegirAleatorio(SALUDOS_RESPALDO)(nombre, ciudad);
-  const centro = elegirAleatorio(CENTROS_RESPALDO)(ciudad);
+  const centroBase = elegirAleatorio(CENTROS_RESPALDO)(ciudad);
+  const centro =
+    sePortoBien === "no"
+      ? `${centroBase} Eso sí, por portarte mal recibirás un saco de carbón para que recuerdes que siempre debes hacer las cosas bien.`
+      : centroBase;
   const despedida = elegirAleatorio(DESPEDIDAS_RESPALDO);
 
   return `${saludo}\n\n${centro}\n\n${despedida}`;
@@ -82,6 +92,7 @@ export async function generarRespuesta({
   nombre,
   ciudad,
   carta,
+  sePortoBien,
 }: CartaInput): Promise<string> {
   const project = process.env.GOOGLE_CLOUD_PROJECT?.trim();
   const location =
@@ -92,7 +103,7 @@ export async function generarRespuesta({
     console.warn(
       "[santa] GOOGLE_CLOUD_PROJECT no está definido; usando plantilla de respaldo."
     );
-    return generarRespuestaPlantilla({ nombre, ciudad, carta });
+    return generarRespuestaPlantilla({ nombre, ciudad, carta, sePortoBien });
   }
 
   try {
@@ -103,9 +114,14 @@ export async function generarRespuesta({
     });
 
     const escena = elegirAleatorio(ESCENAS_POLO_NORTE);
+    const comportamiento =
+      sePortoBien === "no"
+        ? "No (dile que por portarse mal recibirá un saco de carbón para que recuerde que siempre debe hacer las cosas bien)"
+        : "Sí";
     const prompt = `Escena del momento en el Polo Norte: estás respondiendo ${escena}.
 Remitente: ${nombre}
 Ciudad: ${ciudad}
+¿Se portó bien este año?: ${comportamiento}
 Carta:
 ${carta}`;
 
@@ -124,7 +140,7 @@ ${carta}`;
       console.warn(
         "[santa] Vertex AI devolvió una respuesta vacía; usando plantilla de respaldo."
       );
-      return generarRespuestaPlantilla({ nombre, ciudad, carta });
+      return generarRespuestaPlantilla({ nombre, ciudad, carta, sePortoBien });
     }
 
     return texto;
@@ -133,7 +149,7 @@ ${carta}`;
       "[santa] Error al llamar a Vertex AI; usando plantilla de respaldo:",
       error
     );
-    return generarRespuestaPlantilla({ nombre, ciudad, carta });
+    return generarRespuestaPlantilla({ nombre, ciudad, carta, sePortoBien });
   }
 }
 
