@@ -1,0 +1,4 @@
+{
+  "/api/carta/route": "app/api/carta/route.js",
+  "/page": "app/page.js"
+}

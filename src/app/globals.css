@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-display: var(--font-display);
+  --font-script: var(--font-script);
+}
+
+.airmail-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #dc2626 0px,
+    #dc2626 14px,
+    #fffaf1 14px,
+    #fffaf1 24px,
+    #166534 24px,
+    #166534 38px,
+    #fffaf1 38px,
+    #fffaf1 48px
+  );
+}
+
+.bg-navidad-carmesi {
+  background-color: #7c0a12;
+  background-image:
+    radial-gradient(circle at 75% 22%, rgba(255, 80, 95, 0.38) 0%, transparent 45%),
+    radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.14) 0%, transparent 40%),
+    radial-gradient(ellipse at center, #a5111c 0%, #7c0a12 58%, #4b050a 100%);
+}
+
+.gold-title-glow {
+  text-shadow:
+    0 2px 0 rgba(92, 10, 14, 0.75),
+    0 0 22px rgba(253, 224, 71, 0.5);
+}

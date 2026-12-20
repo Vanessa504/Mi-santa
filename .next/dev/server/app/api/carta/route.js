@@ -1,0 +1,11 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/carta/route.js")
+R.c("server/chunks/[root-of-the-server]__032257kql_urt._.js")
+R.c("server/chunks/node_modules_next_1kvsgz24sxv_n._.js")
+R.c("server/chunks/node_modules_google-auth-library_0fgb-ogrl2ob9._.js")
+R.c("server/chunks/node_modules_ws_1gvxplrx935y7._.js")
+R.c("server/chunks/node_modules_@google_genai_dist_node_index_mjs_03zuq2l6b-3f6._.js")
+R.c("server/chunks/node_modules_16ne2pq7jl94l._.js")
+R.c("server/chunks/[root-of-the-server]__1gi17ih2l_7ci._.js")
+R.c("server/chunks/_next-internal_server_app_api_carta_route_actions_mjs_00wgl1fvrzb4m._.js")
+R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/carta/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)")
+module.exports=R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/carta/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)").exports
